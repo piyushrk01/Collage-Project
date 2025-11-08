@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IIBM — Event Registration</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#fff;
+      --accent:#0b63d5;
+      --muted:#6b7280;
+      --radius:12px;
+      --shadow:0 8px 28px rgba(11,99,213,0.08);
+      font-family: Inter, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      background:linear-gradient(180deg,var(--bg),#eef3fb 60%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      color:#0f1724;
+    }
+    .wrapper{width:100%;max-width:820px}
+    .header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+    .logo img{
+      width:130px;height:auto;border-radius:8px;box-shadow:0 4px 20px rgba(11,99,213,0.12);
+      display:block;
+    }
+    .title{display:flex;flex-direction:column}
+    h1{margin:0;font-size:20px;color:var(--accent)}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .card{
+      background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+      padding:20px;margin-top:12px;
+    }
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    label{font-weight:600;font-size:13px;margin-bottom:6px;display:block}
+    input[type="text"],input[type="email"]{
+      width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6e9ef;font-size:14px;
+    }
+    .col-2{flex:1 1 48%}
+    .col-full{flex:1 1 100%}
+    .select-control{display:flex;gap:8px;align-items:center}
+    .select-btn{
+      flex:1;padding:10px 12px;border-radius:8px;border:1px solid #dbe6fb;background:#fff;
+      cursor:pointer;text-align:left;
+    }
+    .select-btn .value{color:#0b63d5;font-weight:700}
+    .select-btn .placeholder{color:var(--muted)}
+    .small-note{font-size:13px;color:var(--muted);margin-top:6px}
+    .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700;}
+    .btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(11,99,213,0.12)}
+    .btn.ghost{background:transparent;border:1px solid rgba(11,99,213,0.12);color:var(--accent)}
+    /* Modal */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(7,12,30,0.35);
+      display:none;align-items:center;justify-content:center;padding:20px;z-index:1200;
+    }
+    .modal{
+      width:100%;max-width:520px;background:#fff;border-radius:12px;padding:14px;
+      box-shadow:0 20px 60px rgba(11,99,213,0.18);
+    }
+    .modal h3{margin:0 0 10px;font-size:16px}
+    .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .option{
+      padding:10px;border-radius:8px;border:1px solid #eef4ff;cursor:pointer;text-align:center;
+      font-weight:600;background:#fff;transition:transform .08s, box-shadow .08s;
+    }
+    .option:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(11,99,213,0.06)}
+    .option.selected{border-color:var(--accent);color:var(--accent);box-shadow:0 8px 30px rgba(11,99,213,0.08)}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+    #status{margin-top:10px;font-size:14px}
+    @media (max-width:640px){.col-2{flex:1 1 100%}.logo img{width:110px}}
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="header">
+      <div class="logo" aria-hidden="false">
+        <!-- Embedded base64 IIBM logo -->
+        <img alt="IIBM Logo" src="data:image/png;base64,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">
+      </div>
+
+      <div class="title" role="heading" aria-level="1">
+        <h1>IIBM College — Event Registration</h1>
+        <p class="lead">Select exactly one game and one quiz from the pop-up options below.</p>
+      </div>
+    </header>
+
+    <main class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading" style="margin:0 0 12px;font-size:15px">Participant Details</h2>
+
+      <form id="regForm" onsubmit="return handleSubmit(event)" novalidate>
+        <div class="row">
+          <div class="col-2">
+            <label for="pname">Name *</label>
+            <input id="pname" name="pname" type="text" placeholder="e.g. Rahul Sharma" required>
+          </div>
+          <div class="col-2">
+            <label for="roll">Roll No. *</label>
+            <input id="roll" name="roll" type="text" placeholder="e.g. BCA20123" required>
+          </div>
+          <div class="col-2">
+            <label for="section">Section *</label>
+            <input id="section" name="section" type="text" placeholder="A / B / C" required>
+          </div>
+          <div class="col-2">
+            <label for="regid">Registration ID *</label>
+            <input id="regid" name="regid" type="text" placeholder="College registration id" required>
+          </div>
+          <div class="col-2">
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" placeholder="name@example.com" required>
+          </div>
+          <div class="col-2">
+            <label for="phone">Phone (optional)</label>
+            <input id="phone" name="phone" type="text" placeholder="+91 9xxxxxxxxx">
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #eef6ff;margin:12px 0">
+
+        <!-- Game select -->
+        <div class="row">
+          <div class="col-full">
+            <label for="gameSelect">Selected Game *</label>
+            <div class="select-control">
+              <button type="button" class="select-btn" id="gameBtn" onclick="openModal('game')">
+                <span id="gameValue" class="value placeholder">Choose a game</span>
+              </button>
+              <button type="button" class="btn ghost" onclick="openModal('game')">Select</button>
+            </div>
+            <div class="small-note">You must pick exactly one game from the pop-up list.</div>
+          </div>
+        </div>
+
+        <!-- Quiz select -->
+        <div class="row">
+          <div class="col-full">
+            <label for="quizSelect">Selected Quiz *</label>
+            <div class="select-control">
+              <button type="button" class="select-btn" id="quizBtn" onclick="openModal('quiz')">
+                <span id="quizValue" class="value placeholder">Choose a quiz</span>
+              </button>
+              <button type="button" class="btn ghost" onclick="openModal('quiz')">Select</button>
+            </div>
+            <div class="small-note">You must pick exactly one quiz from the pop-up list.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-full">
+            <label for="notes">Notes (optional)</label>
+            <input id="notes" name="notes" type="text" placeholder="Allergies, team preferences...">
+          </div>
+        </div>
+
+        <div class="actions">
+          <div id="status" aria-live="polite"></div>
+          <div style="display:flex;gap:8px">
+            <button type="reset" class="btn ghost" onclick="clearSelections()">Reset</button>
+            <button type="submit" class="btn primary">Register</button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="modal">
+      <h3 id="modalTitle">Choose</h3>
+      <div class="options" id="optionsContainer"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn primary" onclick="confirmModal()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // options
+    const gameOptions = ["Cricket","Football","Badminton","Basketball","Volleyball","Chess","Table Tennis"];
+    const quizOptions = ["General Knowledge Quiz","Coding Quiz","Science Quiz","Sports Quiz","Math Quiz"];
+
+    // state
+    let currentMode = null; // 'game' or 'quiz'
+    let tempSelection = null;
+    let selectedGame = "";
+    let selectedQuiz = "";
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const gameValueEl = document.getElementById('gameValue');
+    const quizValueEl = document.getElementById('quizValue');
+    const statusEl = document.getElementById('status');
+
+    function openModal(mode){
+      currentMode = mode;
+      tempSelection = (mode === 'game') ? selectedGame : selectedQuiz;
+      modalTitle.textContent = mode === 'game' ? "Select a Game" : "Select a Quiz";
+      optionsContainer.innerHTML = "";
+      const opts = mode === 'game' ? gameOptions : quizOptions;
+      opts.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'option' + (opt === tempSelection ? ' selected' : '');
+        div.tabIndex = 0;
+        div.textContent = opt;
+        div.onclick = () => {
+          tempSelection = opt;
+          Array.from(optionsContainer.children).forEach(c => c.classList.remove('selected'));
+          div.classList.add('selected');
+        };
+        div.onkeydown = (e) => { if(e.key === 'Enter') div.click(); };
+        optionsContainer.appendChild(div);
+      });
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+      // focus first option for keyboard users
+      setTimeout(()=>{ const first = optionsContainer.querySelector('.option'); if(first) first.focus(); }, 50);
+    }
+
+    function closeModal(){
+      modalBackdrop.style.display = 'none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+      currentMode = null;
+      tempSelection = null;
+    }
+
+    function confirmModal(){
+      if(!tempSelection){
+        flashStatus("Choose one option before confirming.", false);
+        return;
+      }
+      if(currentMode === 'game'){
+        selectedGame = tempSelection;
+        gameValueEl.textContent = selectedGame;
+        gameValueEl.classList.remove('placeholder');
+      } else if(currentMode === 'quiz'){
+        selectedQuiz = tempSelection;
+        quizValueEl.textContent = selectedQuiz;
+        quizValueEl.classList.remove('placeholder');
+      }
+      closeModal();
+    }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const form = e.target;
+      const name = form.pname.value.trim();
+      const roll = form.roll.value.trim();
+      const section = form.section.value.trim();
+      const regid = form.regid.value.trim();
+      const email = form.email.value.trim();
+
+      if(!name || !roll || !section || !regid || !email){
+        flashStatus("Please fill all required fields.", false);
+        return false;
+      }
+      if(!validateEmail(email)){
+        flashStatus("Enter a valid email address.", false);
+        return false;
+      }
+      if(!selectedGame){
+        flashStatus("Select exactly one game (use the Select button).", false);
+        return false;
+      }
+      if(!selectedQuiz){
+        flashStatus("Select exactly one quiz (use the Select button).", false);
+        return false;
+      }
+
+      const payload = {
+        name, roll, section, regid, email,
+        phone: form.phone.value.trim(),
+        game: selectedGame,
+        quiz: selectedQuiz,
+        notes: form.notes.value.trim()
+      };
+
+      console.log("Registration payload:", payload);
+      flashStatus("Registration successful! Check console for details.", true);
+      // Optionally reset: form.reset(); clearSelections();
+      return false;
+    }
+
+    function validateEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+    function flashStatus(msg, success){
+      statusEl.textContent = msg;
+      statusEl.style.color = success ? "green" : "crimson";
+      setTimeout(()=>{ statusEl.textContent = ""; }, success ? 6000 : 4200);
+    }
+
+    function clearSelections(){
+      selectedGame = ""; selectedQuiz = "";
+      gameValueEl.textContent = "Choose a game"; gameValueEl.classList.add('placeholder');
+      quizValueEl.textContent = "Choose a quiz"; quizValueEl.classList.add('placeholder');
+      document.getElementById('regForm').reset();
+      flashStatus("Form reset.", true);
+    }
+
+    // close modal on outside click or ESC
+    modalBackdrop.addEventListener('click', (ev)=>{ if(ev.target === modalBackdrop) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === "Escape") closeModal(); });
+  </script>
+</body>
+</html>
